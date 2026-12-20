@@ -1,5 +1,5 @@
 import type { PluginButtonContentProps } from "@getpaseo/plugin/client";
-import { Icon, useToast } from "@getpaseo/plugin/client/ui";
+import { Icon, ScrollView, useToast } from "@getpaseo/plugin/client/ui";
 import { useMemo } from "react";
 import { Pressable, Text, View } from "react-native";
 import { roleLabel, type OmpRole } from "../shared/roles";
@@ -18,7 +18,8 @@ export function createRolePicker(source: RolePickerSource) {
     const styles = useMemo(() => {
       const { colors } = theme;
       return {
-        list: { minWidth: layout.compact ? undefined : 300, paddingBottom: 6 },
+        scrollView: { minWidth: layout.compact ? undefined : 300 },
+        content: { paddingBottom: 6 },
         header: { color: colors.foregroundMuted, fontSize: 12, paddingHorizontal: 12, paddingTop: 10, paddingBottom: 6 },
         row: {
           flexDirection: "row" as const,
@@ -51,7 +52,7 @@ export function createRolePicker(source: RolePickerSource) {
     const active = source.active(agentId);
 
     return (
-      <View style={styles.list}>
+      <ScrollView style={styles.scrollView} contentContainerStyle={styles.content}>
         <Text style={styles.header}>
           {active ? "Switch role for this session" : "This chat uses no role. Pick one to switch."}
         </Text>
@@ -92,7 +93,7 @@ export function createRolePicker(source: RolePickerSource) {
             </Pressable>
           );
         })}
-      </View>
+      </ScrollView>
     );
   };
 }
