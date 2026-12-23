@@ -10,7 +10,12 @@ export interface RolePickerSource {
   pick(agentId: string, role: string): Promise<void>;
 }
 
-/** Popover that lists the omp roles: name, short model, provider, and a thinking tag. */
+/**
+ * Popover that lists the omp roles: name, short model, provider, and a thinking tag.
+ * The header stays pinned above the list; only the role list scrolls inside the
+ * host's bounded popover surface (440 points on desktop, 80% of the window height
+ * on the mobile bottom sheet).
+ */
 export function createRolePicker(source: RolePickerSource) {
   return function RolePicker(props: PluginButtonContentProps) {
     const { theme, layout, close } = props;
@@ -18,7 +23,8 @@ export function createRolePicker(source: RolePickerSource) {
     const styles = useMemo(() => {
       const { colors } = theme;
       return {
-        scrollView: { minWidth: layout.compact ? undefined : 300 },
+        root: { flex: 1, minHeight: 0, minWidth: layout.compact ? undefined : 300 },
+        list: { flex: 1 },
         content: { paddingBottom: 6 },
         header: { color: colors.foregroundMuted, fontSize: 12, paddingHorizontal: 12, paddingTop: 10, paddingBottom: 6 },
         row: {
@@ -52,11 +58,16 @@ export function createRolePicker(source: RolePickerSource) {
     const active = source.active(agentId);
 
     return (
-      <ScrollView style={styles.scrollView} contentContainerStyle={styles.content}>
+      <View style={styles.root}>
         <Text style={styles.header}>
           {active ? "Switch role for this session" : "This chat uses no role. Pick one to switch."}
         </Text>
-        {source.roles().map((role) => {
+        <ScrollView
+          style={styles.list}
+          keyboardShouldPersistTaps="handled"
+          contentContainerStyle={styles.content}
+        >
+          {source.roles().map((role) => {
           const selected = role.name === active;
           const slash = role.model.indexOf("/");
           const provider = slash > 0 ? role.model.slice(0, slash) : "";
@@ -93,7 +104,8 @@ export function createRolePicker(source: RolePickerSource) {
             </Pressable>
           );
         })}
-      </ScrollView>
+        </ScrollView>
+      </View>
     );
   };
 }
